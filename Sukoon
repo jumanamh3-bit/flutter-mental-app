@@ -1,0 +1,1901 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'dart:math';
+
+void main() {
+  runApp(
+    MaterialApp(
+      home: HomePage(),
+      theme: ThemeData(fontFamily: 'Tajawal'),
+    ),
+  );
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'الصفحة الرئيسية',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF003249),
+        centerTitle: true,
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            const Text(
+              '!أهلًا بك في تطبيق سكون',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF003249),
+              ),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              '!اختر صفحتك المفضلة',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF007EA7),
+              ),
+            ),
+            SizedBox(height: 15),
+            _buildHomeCard(
+              context,
+              title: 'التمارين التفاعلية',
+              color: Color(0xFFCCDBDC),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MyPage()),
+                );
+              },
+            ),
+            // هنا بضيف حقهم
+            const SizedBox(height: 16),
+            _buildHomeCard(
+              context,
+              title: 'المتابعة الذاتية',
+              color: Color(0xFFEAEAEA),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SukoonApp()),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            _buildHomeCard(
+              context,
+              title: 'التواصل مع أخصائي نفسي',
+              color: Color(0xFFDDEDEC),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MessagesPage()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeCard(
+    BuildContext context, {
+    required String title,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Color(0xFF003249), width: 1),
+        ),
+        child: Center(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 20,
+              color: Color(0xFF003249),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MyPage extends StatefulWidget {
+  const MyPage({super.key});
+
+  @override
+  State<MyPage> createState() => _MyPageState();
+}
+
+class _MyPageState extends State<MyPage> {
+  String searchText = '';
+
+  final List<String> exercises = [
+    'تمارين الاسترخاء',
+    'تمارين القلق',
+    'ADHD تمارين اضطراب',
+    'تمارين التنفس العميق',
+    'تمارين التهدئة النفسية',
+  ];
+
+  final List<String> MPhrases = [
+    "الأشياء المكتوبة لنا 🦋 لن تذهب لغيرنا.. حتى لو أفلتناها",
+    "😊 ابدأ يومك بابتسامة",
+    "🌅 كل لحظة جديدة هي فرصة للتغيير",
+    "💪 أنت أقوى مما تتخيل",
+    "🚀 استمر، أنت تقترب من هدفك",
+    "🌿 دع القلق وابدأ الحياة",
+  ];
+
+  final List<String> REPhrases = [
+    "اليوغا قبل النوم - قسم الاسترخاء",
+    "تنفس عميق - قسم القلق",
+    "تأمل قصير - قسم الاضطراب",
+    "التنفس المريح - قسم التنفس العميق",
+    "التنفس البطيء - قسم التهدئة النفسية",
+  ];
+
+  void _showRE(BuildContext context) {
+    final random = Random();
+    final phrase = REPhrases[random.nextInt(REPhrases.length)];
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Color(0xFFCCDBDC),
+        title: Text('💪🏻 تمرينك العشوائي لليوم'),
+        content: SizedBox(
+          width: 30,
+          height: 50,
+          child: Center(
+            child: Text(
+              phrase,
+              style: TextStyle(fontSize: 15),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showM(BuildContext context) {
+    final random = Random();
+    final phrase = MPhrases[random.nextInt(MPhrases.length)];
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Color(0xFFCCDBDC),
+        title: Text('❤️‍🩹 عبارتك التحفيزية لليوم'),
+        content: SizedBox(
+          width: 30,
+          height: 50,
+          child: Center(
+            child: Text(
+              phrase,
+              style: TextStyle(fontSize: 15),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(fontFamily: 'Tajawal'),
+      home: Scaffold(
+        backgroundColor: Color(0xFFCCDBDC),
+        appBar: AppBar(
+          backgroundColor: Color(0xFF003249),
+          title: Text(
+            "التمارين التفاعلية",
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFCCDBDC),
+            ),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: Icon(Icons.home, color: Color(0xFFCCDBDC)),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => HomePage()),
+                );
+              },
+            ),
+          ],
+        ),
+
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(15.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                onChanged: (value) {
+                  setState(() {
+                    searchText = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'البحث',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFF003249)),
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+              ),
+
+              SizedBox(height: 20),
+
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => QuranListeningPage(),
+                    ),
+                  );
+                },
+                child: Card(
+                  color: Color(0xFF9AD1D4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 8),
+                        Icon(
+                          Icons.menu_book,
+                          size: 35,
+                          color: Color(0xFF003249),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'استمع إلى القرآن الكريم',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF003249),
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 17),
+
+              ListView(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                children: exercises
+                    .where(
+                      (exercise) =>
+                          exercise.contains(searchText) || searchText.isEmpty,
+                    )
+                    .map((exercise) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: GestureDetector(
+                          onTap: () {
+                            if (exercise == 'تمارين الاسترخاء') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const Relaxation(),
+                                ),
+                              );
+                            } else if (exercise == 'تمارين القلق') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const Anxiety(),
+                                ),
+                              );
+                            } else if (exercise == 'ADHD تمارين اضطراب') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const ADHD(),
+                                ),
+                              );
+                            } else if (exercise == 'تمارين التنفس العميق') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const Breath(),
+                                ),
+                              );
+                            } else if (exercise == 'تمارين التهدئة النفسية') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const RelaxationBreath(),
+                                ),
+                              );
+                            }
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: Color(0xFF005f73),
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0xFF0b2545).withOpacity(0.5),
+                                  spreadRadius: 3,
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.self_improvement,
+                                  color: Color(0xFFCCDBDC),
+                                  size: 28,
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  exercise,
+                                  style: TextStyle(
+                                    color: Color(0xFFCCDBDC),
+                                    fontSize: 22,
+                                  ),
+                                ),
+                                SizedBox(width: 10),
+                                Icon(
+                                  Icons.self_improvement,
+                                  color: Color(0xFFCCDBDC),
+                                  size: 28,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    })
+                    .toList(),
+              ),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GestureDetector(
+                    onTap: () => _showM(context),
+                    child: Container(
+                      width: 175,
+                      height: 170,
+                      decoration: BoxDecoration(
+                        color: Color(0xFF61a5c2),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 6,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          'عبــــــــــارتك التحفيزية\nلليـــــــــــــوم',
+                          style: TextStyle(
+                            color: Color(0xFF003249),
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  GestureDetector(
+                    onTap: () => _showRE(context),
+                    child: Container(
+                      width: 175,
+                      height: 170,
+                      decoration: BoxDecoration(
+                        color: Color(0xFF61a5c2),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 6,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          'تمريــــــــنك العشوائي لليــــــــــــــوم',
+                          style: TextStyle(
+                            color: Color(0xFF003249),
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// صفحة الاسترخاء
+class Relaxation extends StatelessWidget {
+  const Relaxation({super.key});
+
+  final List<Map<String, String>> exercises = const [
+    {
+      'title': 'تمارين استرخاء قبل النوم',
+      'url': 'https://www.youtube.com/watch?v=Vn7PkjJ55OU',
+    },
+    {
+      'title': 'تمرين تنفس للاسترخاء \n والتخلص من التوتر والقلق',
+      'url': 'https://www.youtube.com/watch?v=oADgs0hiMHU',
+    },
+    {
+      'title': 'تمارين يوغا لتخفيف القلق والتوتر',
+      'url': 'https://www.youtube.com/watch?v=h7FBMhuRiv4',
+    },
+    {
+      'title': 'نوم هادئ – جلسة استرخاء وتأمل للأرق والقلق',
+      'url': 'https://www.youtube.com/watch?v=BgZWe40DAGU',
+    },
+    {
+      'title': 'تمارين يوغا للاسترخاء قبل النوم',
+      'url': 'https://www.youtube.com/watch?v=kVj2OQ7vc8c',
+    },
+    {
+      'title': 'تمارين تنفس لتقليل التوتر',
+      'url': 'https://www.youtube.com/watch?v=WALfByQmqo0',
+    },
+    {
+      'title': 'تمرين الاسترخاء العضلي التدريجي',
+      'url': 'https://www.youtube.com/watch?v=86HUcX8ZtAk',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Color(0xFF003249),
+        title: Text(
+          "تمارين الاسترخاء",
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+        centerTitle: true,
+      ),
+      backgroundColor: Color(0xFFCCDBDC),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ListTile(
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 16,
+                    ),
+                    tileColor: Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      exercise['title']!,
+                      style: TextStyle(
+                        color: Color(0xFF003249),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, exercise['url']!),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: 5),
+            Text(
+              "🧘🏽‍♀️ خذ نفسًا عميقًا واستمتع بلحظات الاسترخاء 🧘🏽‍♀️",
+              style: TextStyle(
+                color: Color(0xFF003249),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// صفحة تمارين القلق
+class Anxiety extends StatelessWidget {
+  const Anxiety({super.key});
+
+  final List<Map<String, String>> exercises = const [
+    {
+      'title': 'تمرين تنفس عميق لتخفيف القلق',
+      'url': 'https://www.youtube.com/watch?v=oADgs0hiMHU',
+    },
+    {
+      'title': 'تمارين يوغا ضد القلق والضغط النفسي',
+      'url': 'https://www.youtube.com/watch?v=h7FBMhuRiv4',
+    },
+    {
+      'title': 'تأمل موجه للتخلص من القلق والضغط النفسي',
+      'url': 'https://www.youtube.com/watch?v=BgZWe40DAGU',
+    },
+    {
+      'title': 'جلسة استرخاء وتخفيف التوتر والقلق',
+      'url': 'https://www.youtube.com/watch?v=Vn7PkjJ55OU',
+    },
+    {
+      'title': 'تمرين التنفس 4-7-8 لتهدئة العقل',
+      'url': 'https://www.youtube.com/watch?v=USmR3FjQ3Ow',
+    },
+    {
+      'title': 'تمارين الاسترخاء العضلي التدريجي للقلق',
+      'url': 'https://www.youtube.com/watch?v=86HUcX8ZtAk',
+    },
+    {
+      'title': 'تقنية التأمل الذهني لتخفيف القلق',
+      'url': 'https://www.youtube.com/watch?v=inpok4MKVLM',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Color(0xFF003249),
+        title: Text(
+          "تمارين القلق",
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+        centerTitle: true,
+      ),
+      backgroundColor: Color(0xFFCCDBDC),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ListTile(
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 16,
+                    ),
+                    tileColor: Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      exercise['title']!,
+                      style: TextStyle(
+                        color: Color(0xFF003249),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, exercise['url']!),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: 5),
+            Text(
+              "🧘🏽‍♀️ تنفس بعمق واهدأ، أنت في طريقك نحو الراحة 🧘🏽‍♀️",
+              style: TextStyle(
+                color: Color(0xFF003249),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// صفحة تمارين ADHD
+class ADHD extends StatelessWidget {
+  const ADHD({super.key});
+
+  final List<Map<String, String>> exercises = const [
+    {
+      'title': 'تأمل لاضطراب فرط الحركة وتشتت الانتباه',
+      'url': 'https://www.youtube.com/watch?v=ixxMyjejn38',
+    },
+    {
+      'title': 'تأمل موجه للاضطراب (10 دقائق)',
+      'url': 'https://www.youtube.com/watch?v=J6rJzYVxH7U',
+    },
+    {
+      'title': 'تأمل قصير مناسب للاضطراب (5 دقائق)',
+      'url': 'https://www.youtube.com/watch?v=CPlhP-J8kZs',
+    },
+    {
+      'title': 'تمرين التنفس 4-7-8 لتهدئة العقل وتصفية الذهن',
+      'url': 'https://www.youtube.com/watch?v=USmR3FjQ3Ow',
+    },
+    {
+      'title': 'الاسترخاء العضلي التدريجي لفرط الحركة وتشتت الانتباه',
+      'url': 'https://www.youtube.com/watch?v=86HUcX8ZtAk',
+    },
+    {
+      'title': 'التصور الموجّه لتهدئة العقل',
+      'url': 'https://www.youtube.com/watch?v=EwbMkIROOGU',
+    },
+    {
+      'title': 'تقنية التأريض 5-4-3-2-1 للتركيز وتقليل التشتت',
+      'url': 'https://www.youtube.com/watch?v=9p1Ps_qxk2E',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Color(0xFF003249),
+        title: Text(
+          "ADHD تمارين",
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+        centerTitle: true,
+      ),
+      backgroundColor: Color(0xFFCCDBDC),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ListTile(
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 16,
+                    ),
+                    tileColor: Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      exercise['title']!,
+                      style: TextStyle(
+                        color: Color(0xFF003249),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, exercise['url']!),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: 5),
+            Text(
+              "🧘🏽‍♂️ ركز على ذاتك، أنت تتحسن 🧘🏽‍♂️",
+              style: TextStyle(
+                color: Color(0xFF003249),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// التنفسق العنيق
+class Breath extends StatelessWidget {
+  const Breath({super.key});
+
+  final List<Map<String, String>> exercises = const [
+    {
+      'title': 'تمرين التنفس العميق بتقنية السايكل',
+      'url': 'https://www.youtube.com/watch?v=NjfB7Y346IM',
+    },
+    {
+      'title': 'تمرين تنفس عميق لإعادة التركيز (أقل من دقيقة)',
+      'url': 'https://www.youtube.com/shorts/PRyVSUpIxF0',
+    },
+    {
+      'title': 'تمرين  تنفس مريح',
+      'url': 'https://www.youtube.com/watch?v=6Mw5bvfNMrA',
+    },
+    {
+      'title': 'تمرين التنفس 4-7-8 لتهدئة العقل',
+      'url': 'https://www.youtube.com/watch?v=USmR3FjQ3Ow',
+    },
+    {
+      'title': 'تمرين التنفس المربع',
+      'url': 'https://www.youtube.com/watch?v=tEmt1Znux58',
+    },
+    {
+      'title': 'تمرين التنفس المتوازن',
+      'url': 'https://www.youtube.com/watch?v=8-_NNCrrdus',
+    },
+    {
+      'title': 'تمرين التنفس عبر فتحة أنف واحدة',
+      'url': 'https://www.youtube.com/watch?v=8VwufJrUhic',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFCCDBDC),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF003249),
+        centerTitle: true,
+        title: const Text(
+          'تمارين التنفس العميق',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 16,
+                    ),
+                    tileColor: const Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      exercise['title']!,
+                      style: const TextStyle(
+                        color: Color(0xFF003249),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, exercise['url']!),
+                      tooltip: 'تشغيل الفيديو',
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              "🧘🏽‍♂️ ركز على تنفسك، وامنح نفسك هدوءًا وراحة 🧘🏽‍♂️",
+              style: TextStyle(
+                color: Color(0xFF003249),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+//التهدئة النفسية
+class RelaxationBreath extends StatelessWidget {
+  const RelaxationBreath({super.key});
+
+  final List<Map<String, String>> exercises = const [
+    {
+      'title': 'تمرين تنفس عميق لتهدئة القلق والتوتر',
+      'url': 'https://www.youtube.com/watch?v=LiUnFJ8P4gM',
+    },
+    {
+      'title': 'تمرين التنفس المربّع لخفض التوتر',
+      'url': 'https://www.youtube.com/watch?v=tEmt1Znux58',
+    },
+    {
+      'title': 'تمرين التنفس البطني العميق للاسترخاء الكامل',
+      'url': 'https://www.youtube.com/watch?v=7Ep5mKuRmAA',
+    },
+    {
+      'title': 'تأمل وتنفس موجه لخفض التوتر النفسي (5 دقائق)',
+      'url': 'https://www.youtube.com/watch?v=I-SFdhVwrVA',
+    },
+    {
+      'title': 'تمرين التنفس الواعي لتقليل التوتر والقلق',
+      'url': 'https://www.youtube.com/watch?v=tc0oVElWR5I',
+    },
+    {
+      'title': 'تمرين التنفس البطيء للتحكم في القلق',
+      'url': 'https://www.youtube.com/watch?v=E5q2GGdbYJ4',
+    },
+    {
+      'title': 'جلسة تنفس هادئة وموجهة للاسترخاء العميق',
+      'url': 'https://www.youtube.com/watch?v=UbGqwnLKyYE',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFCCDBDC),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF003249),
+        centerTitle: true,
+        title: const Text(
+          'تمارين التهدئة النفسية',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.separated(
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final exercise = exercises[index];
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 16,
+                    ),
+                    tileColor: const Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      exercise['title']!,
+                      style: const TextStyle(
+                        color: Color(0xFF003249),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, exercise['url']!),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              "🌿 استرخِ وامنح نفسك لحظات هدوء وراحة 🌿",
+              style: TextStyle(
+                color: Color(0xFF003249),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// الاستماع للقرآن
+class QuranListeningPage extends StatelessWidget {
+  final List<Map<String, String>> quranList = [
+    {
+      'name': 'ياسر الدوسري',
+      'url': 'https://www.youtube.com/playlist?list=PL750117F9393D7F52',
+    },
+    {
+      'name': 'ماهر المعيقلي',
+      'url': 'https://www.youtube.com/watch?v=mQ70kbDmsKA',
+    },
+    {
+      'name': 'إبراهيم الأخضر',
+      'url': 'https://www.youtube.com/watch?v=MtplDUfrOyc',
+    },
+    {
+      'name': 'أحمد طالب',
+      'url':
+          'https://www.youtube.com/playlist?list=PLhUdrKS7rOMURnHGzd-sFiAu-Ur0asiAI',
+    },
+    {
+      'name': 'محمد أيوب',
+      'url':
+          'https://www.youtube.com/playlist?list=PL7fZ0_aD4UrTCp1q6v17O-4JV83v0sMuF',
+    },
+    {
+      'name': 'عبدالرحمن السديس',
+      'url': 'https://www.youtube.com/watch?v=NI-ecVMP7Zo',
+    },
+    {
+      'name': 'عبدالباسط عبدالصمد',
+      'url': 'https://www.youtube.com/watch?v=jSSV7OZGgPc',
+    },
+  ];
+
+  void openLink(BuildContext context, String url) async {
+    final Uri uri = Uri.parse(url);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void Qshow(BuildContext context, bool isPositive) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Container(
+          width: 100,
+          child: Text(
+            'هل شعرت بالتحسن بعد الاستماع؟',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: Color(0xFF003249),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        content: Container(
+          width: 100,
+          height: 55,
+          child: Center(
+            child: Text(
+              isPositive
+                  ? ' ❤️‍🩹 \n (أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ)'
+                  : '!لا بأس\n أحيانًا نحتاج للمزيد من الوقت',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF003249),
+        centerTitle: true,
+        title: const Text(
+          'الاستماع للقرآن الكريم',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 23,
+            color: Color(0xFFCCDBDC),
+          ),
+        ),
+      ),
+
+      backgroundColor: Color(0xFFCCDBDC),
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          children: [
+            SizedBox(height: 16),
+            Center(
+              child: Text(
+                ':اختر قارئك المفضل',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF003249),
+                ),
+              ),
+            ),
+            SizedBox(height: 20),
+
+            Expanded(
+              child: ListView.separated(
+                itemCount: quranList.length,
+                separatorBuilder: (_, __) => Divider(color: Colors.grey[400]),
+                itemBuilder: (context, index) {
+                  final reciter = quranList[index];
+                  return ListTile(
+                    tileColor: Color(0xFF9AD1D4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      reciter['name']!,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF003249),
+                        fontSize: 18,
+                      ),
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(
+                        Icons.play_circle_fill,
+                        color: Color(0xFF003249),
+                        size: 30,
+                      ),
+                      onPressed: () => openLink(context, reciter['url']!),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            SizedBox(height: 5),
+            Text(
+              'هل شعرت بالتحسن بعد الاستماع؟',
+              style: TextStyle(fontSize: 16, color: Color(0xFF003249)),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: Icon(Icons.check_circle, color: Colors.green, size: 40),
+                  onPressed: () => Qshow(context, true),
+                ),
+                SizedBox(width: 15),
+                IconButton(
+                  icon: Icon(Icons.cancel, color: Colors.red, size: 40),
+                  onPressed: () => Qshow(context, false),
+                ),
+              ],
+            ),
+            SizedBox(height: 35),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+//من هنا رنيم
+class SukoonApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(
+        fontFamily: 'tajawal',
+        scaffoldBackgroundColor: Color(0xFFCCDBDC),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Color(0xff003249),
+          titleTextStyle: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFCCDBDC),
+            fontFamily: 'Tajawal',
+          ),
+          iconTheme: IconThemeData(color: Color(0xFFCCDBDC)),
+        ),
+        textTheme: TextTheme(bodyMedium: TextStyle(color: Color(0xFF003249))),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color(0xFF003249),
+            foregroundColor: Color(0xFFCCDBDC),
+            textStyle: TextStyle(fontSize: 18),
+          ),
+        ),
+      ),
+      title: 'سكون',
+      home: HomeScreen(),
+    );
+  }
+}
+
+// الصفحة الرئيسية-المتابعة الذاتية
+class HomeScreen extends StatelessWidget {
+  void navigateToFeeling(BuildContext context, String feeling) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FeelingInputScreen(feeling: feeling),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final feelings = {'سعيد': '😊', 'حزين': '😢', 'قلق': '😰', 'غاضب': '😠'};
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('المتابعة الذاتية'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.home, color: Color(0xFFCCDBDC)),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => HomePage()),
+              );
+            },
+          ),
+
+          IconButton(
+            icon: Icon(Icons.history), //ايقونه السجل
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => LogScreen()),
+              );
+            },
+          ),
+        ],
+        ///////////////////////////////////////اضافه القائمة
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: Icon(Icons.menu),
+            onPressed: () {
+              Scaffold.of(context).openDrawer(); //// يفتح القائمة
+            },
+          ),
+        ),
+      ),
+
+      ////////////////////////////////////////////////////////////
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(color: Color(0xFF003249)),
+              child: Text(
+                'القائمة ',
+                style: TextStyle(
+                  fontSize: 32,
+                  color: Color(0xFFCCDBDC),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ), /////////////////
+            ///////////////
+            ListTile(
+              leading: Icon(Icons.home),
+              title: Text('الصفحة الرئيسية'),
+              onTap: () {
+                // الصفحة الرئيسية
+              },
+            ),
+            /////////////
+            ListTile(
+              leading: Icon(Icons.health_and_safety_rounded),
+              title: Text('التمارين التفاعلية '),
+              onTap: () {
+                // صفحة التمارين التفاعلية
+              },
+            ),
+
+            ///
+            ListTile(
+              leading: Icon(Icons.edit_note),
+              title: Text('المتابعة الذاتية'),
+              onTap: () {
+                // انتقال لصفحة المتابعة
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.settings),
+              title: Text('التواصل مع الاخصائي النفسي'),
+              onTap: () {
+                // صفحة الإعدادات
+              },
+            ),
+          ],
+        ),
+      ),
+
+      //////////////////////////////////////////////////////////////
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(height: 140),
+          Center(
+            child: Text(
+              'كيف شعورك اليوم؟',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w600,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+          SizedBox(height: 30),
+          ...feelings.entries.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: ElevatedButton(
+                onPressed: () => navigateToFeeling(context, entry.key),
+                child: Text('${entry.value} ${entry.key}'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// كتابه ملاحظات المستخدم او الفضفضه
+class FeelingInputScreen extends StatelessWidget {
+  final String feeling; //شعور المستخد من الصفحة الي قبل
+
+  FeelingInputScreen({required this.feeling});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = TextEditingController();
+
+    return Scaffold(
+      appBar: AppBar(title: Text('فضفض عن شعورك'), centerTitle: true),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Text(
+              'أنت الآن تشعر بـ "$feeling"، عبّر عن شعورك:',
+              style: TextStyle(fontSize: 18),
+            ),
+            SizedBox(height: 10),
+            TextField(
+              controller: controller,
+              maxLines: 5,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: 'اكتب مشاعرك هنا...',
+              ),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right, //يكتب بالعربي)
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              child: Text('التالي'),
+              onPressed: () {
+                // نحفظ الشعور في السجل
+                LogData.logs.add({
+                  'feeling': feeling,
+                  'text': controller.text,
+                  'date': DateTime.now().toString(),
+                });
+                ////زر حفظ
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '✅ تم الحفظ ',
+                      style: TextStyle(fontSize: 20),
+                    ),
+                    duration: Duration(
+                      seconds: 1,
+                    ), // المدة اللي تظهر فيها الرسالة
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: Color(0xFF003249), // لون الرسالة
+                  ),
+                );
+
+                // ننتقل ل النصيحة
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => VideoPage(emotion: feeling),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// واجهة االتحفيز من  يوتيوب بناءً على الشعور
+class VideoPage extends StatefulWidget {
+  final String emotion;
+
+  const VideoPage({Key? key, required this.emotion}) : super(key: key);
+
+  @override
+  State<VideoPage> createState() => _VideoPageState();
+}
+
+class _VideoPageState extends State<VideoPage> {
+  late final WebViewController _controller;
+
+  String getVideoUrl() {
+    switch (widget.emotion) {
+      case 'حزين':
+        return 'https://youtube.com/shorts/t5UM-0ztjsw?si=FqGkRpB27QvdXoGm';
+      case 'غاضب':
+        return 'https://youtube.com/shorts/FXc-5mJNZ6Q?si=NmZ6NcynWMTAPJY3';
+      case 'قلق':
+        return 'https://youtube.com/shorts/5f7E4DQG6kk?si=lQqMSIrysuBRQwVq ';
+      default:
+        return 'https://youtube.com/shorts/o-5BbdDd8hc?si=HRP9AVdPveFnjN7i '; //سعيد هنا
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadRequest(Uri.parse(getVideoUrl()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('')),
+      body: Column(
+        children: [
+          Expanded(child: WebViewWidget(controller: _controller)),
+          Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                Text("هل تحسن شعورك؟", style: TextStyle(fontSize: 18)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                AdviceScreen(feeling: widget.emotion),
+                          ),
+                        );
+                      },
+                      child: Text("نعم"),
+                    ),
+                    SizedBox(width: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                AdviceScreen(feeling: widget.emotion),
+                          ),
+                        );
+                      },
+                      child: Text("لا"),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// واجهة السجل
+class LogScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final logs = LogData.logs;
+
+    return Scaffold(
+      appBar: AppBar(title: Text('السجل')),
+      body: logs.isEmpty
+          ? Center(child: Text('لا يوجد أي ملاحظات حتى الآن.'))
+          : ListView.builder(
+              itemCount: logs.length,
+              itemBuilder: (context, index) {
+                final log = logs[index];
+                return ListTile(
+                  leading: Icon(Icons.mood),
+                  title: Text('شعور: ${log['feeling']}'),
+                  subtitle: Text('نص: ${log['text']}\n${log['date']}'),
+                );
+              },
+            ),
+    );
+  }
+}
+
+// كلاس لحفظ البيانات
+class LogData {
+  static List<Map<String, String>> logs = [];
+}
+
+////////////////النصايح
+class AdviceScreen extends StatelessWidget {
+  final String feeling;
+
+  AdviceScreen({required this.feeling});
+
+  String getAdvice(String f) {
+    switch (f) {
+      case 'سعيد':
+        return '  استمر في نشر الإيجابية 🌞، جرّب تمرين الامتنان اليوم ';
+      case 'حزين':
+        return '💕خذ نفسًا عميقًا،  جرّب تمرين التنفس العميق.';
+      case 'قلق':
+        return '💪🏻أنت أقوى من مخاوفك جرب تمرين الاسترخاء العضلي ';
+      case 'غاضب':
+        return '✨🌷خذ وقتًا للهدوء، جرّب تمرين التنفس العميق .';
+      default:
+        return 'كل شعور له حقه. استمع لنفسك.';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('عباره تحفيزيه لك'), centerTitle: true),
+      body: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              getAdvice(feeling),
+              style: TextStyle(fontSize: 22),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: () {
+                //////////////////////لما يضغط الذهاب الى...........
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => MyPage()),
+                );
+              },
+              child: Text('الذهاب الى صفحة التمارين التفاعلية'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// صفحة لجين
+class MessagesPage extends StatefulWidget {
+  const MessagesPage({super.key});
+
+  @override
+  State<MessagesPage> createState() => _MessagesPageState();
+}
+
+class _MessagesPageState extends State<MessagesPage> {
+  final List<Message> messages = [];
+  final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage() {
+    final text = _messageController.text.trim();
+    if (text.isEmpty) return;
+
+    setState(() {
+      messages.add(
+        Message(
+          text: text,
+          isMe: true,
+          time: TimeOfDay.now().format(context),
+          status: MessageStatus.sending,
+        ),
+      );
+      _messageController.clear();
+    });
+
+    Future.delayed(const Duration(milliseconds: 100), () {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+
+    Future.delayed(const Duration(seconds: 1), () {
+      setState(() {
+        messages.last.status = MessageStatus.sent;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFCCDBDC),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'الدردشة',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF003249), Color(0xFF007EA7)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(12),
+              itemCount: messages.length,
+              itemBuilder: (context, index) {
+                final message = messages[index];
+                return MessageBubble(
+                  message: message,
+                  key: ValueKey('$index-${message.time}'),
+                );
+              },
+            ),
+          ),
+          _MessageInput(controller: _messageController, onSend: _sendMessage),
+        ],
+      ),
+    );
+  }
+}
+
+enum MessageStatus { sending, sent }
+
+class Message {
+  final String text;
+  final bool isMe;
+  final String time;
+  MessageStatus status;
+
+  Message({
+    required this.text,
+    required this.isMe,
+    required this.time,
+    required this.status,
+  });
+}
+
+class MessageBubble extends StatelessWidget {
+  final Message message;
+
+  const MessageBubble({required this.message, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Align(
+        alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.8,
+          ),
+          child: Column(
+            crossAxisAlignment: message.isMe
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: message.isMe
+                        ? [Color(0xFF003249), Color(0xFF007EA7)]
+                        : [Colors.white, Colors.grey.shade100],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(20),
+                    topRight: const Radius.circular(20),
+                    bottomLeft: Radius.circular(message.isMe ? 20 : 4),
+                    bottomRight: Radius.circular(message.isMe ? 4 : 20),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  message.text,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: message.isMe ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, right: 8, left: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      message.time,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    if (message.isMe) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        message.status == MessageStatus.sending
+                            ? Icons.access_time
+                            : Icons.done_all,
+                        size: 14,
+                        color: message.status == MessageStatus.sent
+                            ? Colors.blue
+                            : Colors.grey,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MessageInput extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback onSend;
+
+  const _MessageInput({required this.controller, required this.onSend});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFFCCDBDC),
+          boxShadow: [],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        decoration: const InputDecoration(
+                          hintText: 'اكتب رسالة...',
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        maxLines: null,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => onSend(),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.emoji_emotions_outlined,
+                        color: Colors.grey.shade600,
+                      ),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF003249), Color(0xFF007EA7)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.send, color: Colors.white),
+                onPressed: onSend,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
